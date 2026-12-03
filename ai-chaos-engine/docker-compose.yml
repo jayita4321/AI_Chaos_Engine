@@ -1,0 +1,15 @@
+services:
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+  proxy:
+    build: ./backend
+    environment:
+      REDIS_ADDR: redis:6379
+      UPSTREAM_URL: ${UPSTREAM_URL:-mock}   # set to https://api.openai.com for the real API
+    ports: ["8080:8080", "8081:8081"]
+    depends_on: [redis]
+  dashboard:
+    build: ./dashboard
+    ports: ["5173:80"]
+    depends_on: [proxy]
